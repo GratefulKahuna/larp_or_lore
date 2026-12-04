@@ -1,0 +1,757 @@
+/* ── Pokemon font ─────────────────────────────────────────────── */
+@font-face {
+  font-family: 'PokemonDP';
+  src: url('assets/pokemon-font.ttf') format('truetype');
+  font-display: swap;
+}
+
+/* ── Reset ────────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+/* ───────────────────────────────────────────────────────────────
+   DIAMOND & PEARL COLOR PALETTE
+   - Blue UI (#3060b8 borders, #c0d8f8 pale fills)
+   - Cream/white backgrounds (#f8f4e8)
+   - Gradient info headers (blue → lighter blue)
+   - Sky #78aed0 → #b0d4f0, grass #68b050 → #48903c
+──────────────────────────────────────────────────────────────── */
+:root {
+  /* DP UI */
+  --dp-border:    #284898;
+  --dp-blue:      #3060b8;
+  --dp-blue-mid:  #5888d8;
+  --dp-blue-lt:   #88b4f0;
+  --dp-pale:      #c8dcf8;
+  --dp-cream:     #f8f4e8;
+  --dp-shadow:    #102050;
+  --dp-text:      #202030;
+
+  /* DP Battle field */
+  --dp-sky-top:   #78aed0;
+  --dp-sky-bot:   #b0d4f0;
+  --dp-grass:     #68b050;
+  --dp-grass-dk:  #48903c;
+  --dp-plat:      #80c060;
+  --dp-plat-dk:   #507838;
+
+  /* HP bar */
+  --hp-green:  #40d840;
+  --hp-yellow: #f8c800;
+  --hp-red:    #e82010;
+
+  /* Title */
+  --dp-midnight: #080c20;
+  --dp-gold:     #f8d018;
+
+  --font: 'Press Start 2P', monospace;
+}
+
+html, body {
+  height: 100%;
+  overflow: hidden;
+  font-family: var(--font);
+  background: var(--dp-midnight);
+}
+
+/* ── Screens ── */
+.screen {
+  display: none;
+  position: fixed;
+  inset: 0;
+  flex-direction: column;
+}
+.screen.active { display: flex; }
+
+/* ═══════════════════════════════════════════════════════════════
+   TITLE SCREEN  — midnight blue with diamond shimmer
+════════════════════════════════════════════════════════════════ */
+#screen-title {
+  align-items: center;
+  justify-content: center;
+  background: #000;
+  cursor: pointer;
+}
+
+.title-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  image-rendering: pixelated;
+  opacity: 0.85;
+}
+
+.title-wrap {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3rem;
+  padding: 2rem;
+}
+
+.press-start {
+  font-family: 'PokemonDP', 'Press Start 2P', monospace;
+  font-size: clamp(0.7rem, 2.5vw, 1.1rem);
+  color: #e00;
+  letter-spacing: 0.05em;
+  animation: pressFlash 2s step-start infinite;
+}
+@keyframes pressFlash {
+  0%, 49% { opacity: 1; }
+  50%, 99% { opacity: 0; }
+}
+
+.main-title-img {
+  width: clamp(220px, 80vw, 480px);
+  image-rendering: pixelated;
+  display: block;
+}
+
+/* DP-style button: white bg, blue border, clean */
+.btn-gold {
+  font-family: var(--font);
+  font-size: clamp(0.65rem, 2vw, 0.95rem);
+  padding: 0.9rem 2.5rem;
+  background: var(--dp-cream);
+  color: var(--dp-border);
+  border: 3px solid var(--dp-border);
+  border-radius: 6px;
+  cursor: pointer;
+  letter-spacing: 0.06em;
+  box-shadow: 3px 3px 0 var(--dp-shadow);
+  transition: background 0.12s, color 0.12s, transform 0.1s, box-shadow 0.1s;
+}
+.btn-gold:hover {
+  background: var(--dp-pale);
+  color: var(--dp-border);
+  box-shadow: 1px 1px 0 var(--dp-shadow);
+  transform: translate(2px, 2px);
+}
+.btn-gold:active { transform: translate(3px, 3px); box-shadow: none; }
+
+/* ═══════════════════════════════════════════════════════════════
+   BATTLE SCREEN
+════════════════════════════════════════════════════════════════ */
+
+/* ── Progress HUD ── */
+.battle-hud {
+  position: absolute;
+  top: 0.4rem; left: 0; right: 0;
+  display: flex;
+  justify-content: space-between;
+  padding: 0 1rem;
+  font-size: clamp(0.38rem, 1.2vw, 0.52rem);
+  color: rgba(255,255,255,0.8);
+  z-index: 10;
+  pointer-events: none;
+  text-shadow: 1px 1px 2px rgba(0,0,0,0.6);
+}
+
+/* ── Battle field ── */
+.battle-field {
+  flex: 0 0 55%;
+  position: relative;
+  overflow: hidden;
+  /* Background.jpg (256×144) as full-cover backdrop,
+     pokemon ground.png (264×145) layered on top for the platforms */
+  background-image:
+    url('assets/pokemon ground.png'),
+    url('assets/Background.jpg');
+  background-size: 100% 100%, 100% 100%;
+  background-repeat: no-repeat, no-repeat;
+  image-rendering: pixelated;
+}
+
+/* ── Info boxes (DP style: gradient header, cream body, rounded) ── */
+.info-box {
+  position: absolute;
+  border: 3px solid var(--dp-border);
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 3px 4px 0 var(--dp-shadow);
+  min-width: clamp(130px, 28vw, 220px);
+  z-index: 5;
+}
+.enemy-info  { top: 4%;    left: 2%; }
+.player-info { bottom: 4%; right: 2%; }
+
+/* ── Player HP sprite box ── */
+.player-info-sprite {
+  position: absolute;
+  bottom: 4%; right: -7%;
+  z-index: 5;
+  width: clamp(130px, 28vw, 220px);
+  image-rendering: pixelated;
+  transform: scale(1.8);
+  transform-origin: bottom right;
+}
+.player-info-sprite img {
+  width: 90%;
+  height: auto;
+  display: block;
+  image-rendering: pixelated;
+}
+.player-overlay-name,
+.player-overlay-level {
+  position: absolute;
+  font-family: 'PokemonDP', 'Press Start 2P', monospace;
+  color: #1a1a1a;
+  pointer-events: none;
+  line-height: 1;
+  font-size: clamp(10px, 1.4vw, 9px);
+}
+.player-overlay-hp-cur,
+.player-overlay-hp-max {
+  position: absolute;
+  font-family: 'PokemonDP', 'Press Start 2P', monospace;
+  color: #1a1a1a;
+  pointer-events: none;
+  line-height: 1;
+  font-size: clamp(6px, 1.4vw, 9px);
+}
+/* Tweak these % values to align with the sprite */
+.player-overlay-name  { top: 12%; left:  12%; }
+.player-overlay-level { top: 12%; right: 20%; font-weight: bold; }
+.player-overlay-hp-cur { bottom: 16%; right: 37%; }
+.player-overlay-hp-max { bottom: 16%; right:  26%; }
+
+/* ── Enemy HP sprite box ── */
+.enemy-info-sprite {
+  position: absolute;
+  top: 4%; left: 0%;
+  z-index: 5;
+  width: clamp(130px, 28vw, 220px);
+  image-rendering: pixelated;
+  overflow: hidden;
+  transform: scale(1.8);
+  transform-origin: top left;
+}
+.enemy-info-sprite img {
+  width: 100%;
+  height: auto;
+  display: block;
+  image-rendering: pixelated;
+}
+/* Name + HP number overlays on the enemy sprite box */
+.enemy-overlay-name{
+  position: absolute;
+  font-family: 'PokemonDP', 'Press Start 2P', monospace;
+  color: #1a1a1a;
+  image-rendering: pixelated;
+  pointer-events: none;
+  line-height: 1;
+}
+/* Name sits in the top-left of the box — tweak top/left/font-size to align */
+.enemy-overlay-name {
+  top:  23%;
+  left: 2%;
+  font-size: clamp(8px, 1.4vw, 9px);
+  font-weight: bold;
+}
+/* Level sits in the top-right */
+.enemy-overlay-level {
+  position: absolute;
+  font-family: 'PokemonDP', 'Press Start 2P', monospace;
+  color: #1a1a1a;
+  pointer-events: none;
+  line-height: 1;
+  top:   23%;
+  right: 22%;
+  font-size: clamp(8px, 1.4vw, 9px);
+  font-weight: bold;
+}
+
+/* Drain overlay — covers the green bar from the right.
+   Bar region in the 120×30 sprite:
+     x: 18px→112px (15%→93% of width), y: 18px→26px (60%→87% of height)
+   TWEAK these % values if the overlay doesn't align with the bar. */
+
+/* DP-style gradient name bar */
+.info-header {
+  background: linear-gradient(135deg, var(--dp-blue) 0%, var(--dp-blue-lt) 100%);
+  color: #fff;
+  padding: 0.3rem 0.6rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.info-name  { font-size: clamp(0.42rem, 1.4vw, 0.6rem); }
+.info-level { font-size: clamp(0.36rem, 1.1vw, 0.5rem); opacity: 0.9; }
+
+.info-body {
+  background: var(--dp-cream);
+  padding: 0.3rem 0.6rem 0.4rem;
+  color: var(--dp-text);
+}
+
+.hp-row {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+.hp-label {
+  font-size: clamp(0.34rem, 1vw, 0.46rem);
+  color: var(--dp-blue);
+  flex-shrink: 0;
+}
+.hp-track {
+  flex: 1;
+  height: clamp(4px, 1.1vw, 7px);
+  background: #aaa;
+  border: 1px solid var(--dp-border);
+  border-radius: 2px;
+  overflow: hidden;
+}
+.hp-fill {
+  height: 100%;
+  width: 100%;
+  background: var(--hp-green);
+  transition: width 0.7s ease-out, background 0.4s;
+  border-radius: 2px;
+}
+.hp-fill.low    { background: var(--hp-yellow); }
+.hp-fill.danger { background: var(--hp-red); }
+
+.hp-numbers {
+  font-size: clamp(0.3rem, 0.9vw, 0.42rem);
+  text-align: right;
+  margin-top: 0.25rem;
+  color: #444;
+}
+
+/* ── Sprites ── */
+.sprite-wrap {
+  position: absolute;
+  transition: transform 0.45s ease-out, opacity 0.35s;
+  z-index: 4;
+}
+#enemy-wrap  { right: 1%; top: 18%; }
+#player-wrap { left: 2%;  bottom: -5%; }
+
+.sprite {
+  width: clamp(200px, 14vw, 500px);
+  height: auto;
+  image-rendering: pixelated;
+  display: block;
+}
+
+#player-sprite {
+  width: clamp(200px, 14vw, 500px);
+}
+
+/* ── Sprite animations ── */
+@keyframes dpShake {
+  0%, 100% { transform: translateX(0); }
+  15%       { transform: translateX(-10px); }
+  30%       { transform: translateX( 10px); }
+  45%       { transform: translateX( -8px); }
+  60%       { transform: translateX(  8px); }
+  75%       { transform: translateX( -5px); }
+  90%       { transform: translateX(  5px); }
+}
+/* DP-style hit flash: quick white-out blinks */
+@keyframes dpHitFlash {
+  0%,  18%, 36%, 54%, 72%, 100% { opacity: 1;    filter: none; }
+  9%,  27%, 45%, 63%            { opacity: 0.1;  filter: brightness(10) saturate(0); }
+}
+/* DP-style faint: drop down and fade */
+@keyframes dpFaint {
+  0%   { transform: translateY(0);     opacity: 1; }
+  30%  { transform: translateY(10px);  opacity: 0.9; }
+  100% { transform: translateY(100px); opacity: 0; }
+}
+
+/* Pokemon shrinks into pokeball: flash white → shrink to nothing */
+@keyframes dpCaptured {
+  0%   { transform: scale(1);    opacity: 1;   filter: brightness(1) saturate(1); }
+  15%  { transform: scale(1.05); opacity: 1;   filter: brightness(8) saturate(0); }
+  30%  { transform: scale(0.7);  opacity: 0.9; filter: brightness(4) saturate(0); }
+  60%  { transform: scale(0.3);  opacity: 0.6; filter: brightness(2) saturate(0); }
+  100% { transform: scale(0);    opacity: 0;   filter: brightness(1) saturate(0); }
+}
+.anim-captured { animation: dpCaptured 0.6s ease-in forwards; }
+
+.anim-shake { animation: dpShake    0.45s ease; }
+.anim-flash { animation: dpHitFlash 0.6s  ease; }
+.anim-faint { animation: dpFaint    0.6s  ease forwards; }
+
+/* ═══════════════════════════════════════════════════════════════
+   BATTLE UI — image-based layout
+════════════════════════════════════════════════════════════════ */
+.battle-ui {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+/* shared: image fills its container absolutely */
+.ui-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  pointer-events: none;
+  z-index: 0;
+  image-rendering: pixelated;
+}
+
+/* image determines menu panel height; sits in normal flow */
+.ui-bg-menu {
+  display: block;
+  width: 100%;
+  height: auto;
+  image-rendering: pixelated;
+}
+
+/* ── Textbox ── */
+.battle-textbox {
+  position: relative;
+  flex-shrink: 0;
+  width: 100%;
+}
+/* text-box.png flows like a menu image — it sets the height */
+.battle-textbox .ui-bg {
+  position: static;
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: unset;
+}
+#battle-text {
+  position: absolute;
+  top: 18%;
+  left: 5%;
+  width: 88%;
+  font-size: clamp(0.46rem, 1.4vw, 0.66rem);
+  line-height: 2.2;
+  white-space: pre-wrap;
+  color: var(--dp-text);
+  z-index: 1;
+}
+
+/* DP-style blinking ▼ cursor */
+.text-cursor {
+  position: absolute;
+  bottom: 12%;
+  right: 6%;
+  font-size: 0.55rem;
+  color: var(--dp-border);
+  animation: dpCursorBlink 0.65s step-end infinite;
+  z-index: 1;
+}
+.text-cursor.hidden { display: none; }
+@keyframes dpCursorBlink {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0; }
+}
+
+/* ── Bottom row: holds menu panels ── */
+.battle-bottom {
+  display: flex;
+  justify-content: flex-end;
+  flex-shrink: 0;
+  width: 100%;
+}
+
+/* ── Battle menu (open answer, final question) ── */
+.battle-menu {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-top: 4px solid var(--dp-border);
+}
+.battle-menu.hidden { display: none; }
+
+/* DP move buttons: cream bg, blue-ish dividers, slight rounded inner */
+.menu-btn {
+  font-family: var(--font);
+  font-size: clamp(0.36rem, 1.1vw, 0.55rem);
+  padding: 0.5rem 0.5rem 0.5rem 1.1rem;
+  background: var(--dp-cream);
+  color: var(--dp-text);
+  border: none;
+  border-right:  2px solid var(--dp-pale);
+  border-bottom: 2px solid var(--dp-pale);
+  cursor: pointer;
+  text-align: left;
+  line-height: 1.65;
+  position: relative;
+  transition: background 0.08s, color 0.08s;
+}
+.menu-btn:nth-child(2n)       { border-right:  none; }
+.menu-btn:nth-child(3),
+.menu-btn:nth-child(4)        { border-bottom: none; }
+
+/* DP-style hover: pale blue fill + ► cursor */
+.menu-btn::before {
+  content: '';
+  position: absolute;
+  left: 0.35rem;
+  opacity: 0;
+}
+.menu-btn:not(:disabled):hover {
+  background: var(--dp-pale);
+  color: var(--dp-border);
+}
+.menu-btn:not(:disabled):hover::before {
+  content: '►';
+  opacity: 1;
+  color: var(--dp-border);
+}
+
+/* Answer result colouring */
+.menu-btn.correct { background: #d0f8d8; color: #008030; }
+.menu-btn.wrong   { background: #f8d0d0; color: #880000; }
+.menu-btn:disabled { cursor: default; }
+
+/* ── Battle Menu Start (fight / bag / run / pokemon) ── */
+.battle-menu-start {
+  position: relative;
+  width: 100%;
+  flex-shrink: 0;
+}
+.battle-menu-start.hidden { display: none; }
+.battle-menu-start.locked { pointer-events: none; opacity: 0.45; }
+
+/* FIGHT button: top ~55% of the image, left half */
+.bms-fight {
+  position: absolute;
+  top: 0%;
+  left: 0%;
+  width: 100%;
+  height: 60%;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  z-index: 1;
+}
+
+/* BAG / RUN / POKEMON: bottom ~43%, each ~32% wide */
+.bms-bag {
+  position: absolute;
+  bottom: 0%;
+  left: 0%;
+  width: 33%;
+  height: 31%;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  z-index: 1;
+}
+.bms-run {
+  position: absolute;
+  bottom: 0%;
+  left: 33%;
+  width: 31%;
+  height: 40%;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  z-index: 1;
+}
+.bms-pokemon {
+  position: absolute;
+  bottom: 0%;
+  left: 68%;
+  width: 32%;
+  height: 31%;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  z-index: 1;
+}
+
+/* ── Moves menu (4 moves + cancel) ── */
+.battle-moves-ui {
+  position: relative;
+  width: 100%;
+  flex-shrink: 0;
+}
+.battle-moves-ui.hidden { display: none; }
+
+/* 4 move slots: 2×2 grid over the left ~72% of the image */
+.move-slot {
+  position: absolute;
+  font-family: 'PokemonDP', var(--font);
+  font-size: clamp(1.3rem, 1vw, 0.52rem);
+  background: transparent;
+  color: var(--dp-text);
+  border: none;
+  cursor: pointer;
+  z-index: 1;
+  padding: 0 0 6% 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+/* top-left */
+#move-0 { top:  12%; left:  1%; width: 48%; height: 28%; }
+/* top-right */
+#move-1 { top:  12%; left: 51%; width: 49%; height: 28%; }
+/* bottom-left */
+#move-2 { top: 43%; left:  1%; width: 48%; height: 27%; }
+/* bottom-right */
+#move-3 { top: 43%; left: 51%; width: 49%; height: 27%; }
+
+.move-slot.correct  { color: #008030; }
+.move-slot.wrong    { color: #880000; }
+.move-slot:disabled { cursor: default; }
+
+/* cancel button: right ~26%, full height */
+.move-cancel {
+  position: absolute;
+  left: 2%;
+  bottom: 0%;
+  width: 92%;
+  height: 23%;
+  font-family: 'PokemonDP', var(--font);
+  font-size: clamp(0.3rem, 1vw, 0.5rem);
+  background: transparent;
+  color: var(--dp-text);
+  border: none;
+  cursor: pointer;
+  z-index: 1;
+}
+
+/* ── Open answer (final question) ── */
+.open-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.6rem;
+  flex: 1;
+}
+.open-input {
+  font-family: var(--font);
+  font-size: clamp(0.4rem, 1.2vw, 0.58rem);
+  line-height: 1.9;
+  padding: 0.5rem;
+  background: #fff;
+  color: var(--dp-text);
+  border: 2px solid var(--dp-blue-lt);
+  border-radius: 4px;
+  resize: none;
+  outline: none;
+  flex: 1;
+  transition: border-color 0.15s;
+}
+.open-input:focus { border-color: var(--dp-border); }
+.btn-confirm {
+  font-family: var(--font);
+  font-size: clamp(0.36rem, 1.1vw, 0.52rem);
+  padding: 0.4rem 0.9rem;
+  background: var(--dp-blue);
+  color: #fff;
+  border: 2px solid var(--dp-border);
+  border-radius: 4px;
+  cursor: pointer;
+  align-self: flex-end;
+  transition: background 0.1s;
+}
+.btn-confirm:hover { background: var(--dp-blue-mid); }
+
+/* ═══════════════════════════════════════════════════════════════
+   RESULT SCREEN — DP blue
+════════════════════════════════════════════════════════════════ */
+#screen-result {
+  align-items: center;
+  justify-content: center;
+  background:
+    radial-gradient(ellipse at 50% 60%, #0c1840 0%, var(--dp-midnight) 70%);
+  overflow-y: auto;
+}
+.result-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.5rem;
+  padding: 2rem;
+  width: min(680px, 92vw);
+  max-height: 100vh;
+  overflow-y: auto;
+}
+.result-title {
+  font-size: clamp(1rem, 4vw, 1.6rem);
+  color: #fff;
+  text-align: center;
+  text-shadow:
+    0 0 30px rgba(136,180,240,0.7),
+    3px 3px 0 var(--dp-border);
+}
+.result-score {
+  font-size: clamp(0.48rem, 1.4vw, 0.62rem);
+  color: var(--dp-pale);
+  line-height: 2.2;
+  text-align: center;
+}
+
+/* Gift list: DP cream-panel style */
+.gift-list {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.gift-row {
+  font-size: clamp(0.4rem, 1.2vw, 0.52rem);
+  line-height: 1.9;
+  padding: 0.5rem 0.6rem;
+  border: 2px solid var(--dp-border);
+  border-radius: 6px;
+  background: rgba(248,244,232,0.08);
+  color: var(--dp-pale);
+}
+.gift-row.earned {
+  border-color: #40d840;
+  color: #80f880;
+  background: rgba(64,216,64,0.07);
+}
+.gift-row.burned {
+  border-color: #555;
+  color: #666;
+  text-decoration: line-through;
+  background: rgba(0,0,0,0.2);
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   POKÉBALL THROW — base element (frames driven by JS)
+   TWEAK: left/bottom = throw start position
+════════════════════════════════════════════════════════════════ */
+.pokeball-throw {
+  position: absolute;
+  width: 16px;   /* one frame width (338 ÷ 21 ≈ 16px) */
+  height: 25px;
+  z-index: 10;
+  pointer-events: none;
+  image-rendering: pixelated;
+  background-image: url('assets/Pokeball_throw_transparent.png');
+  background-repeat: no-repeat;
+  background-position: 0 0;
+  /* 338px sheet ÷ 16px frame = 21.125 frames across.
+     background-size as % of div width keeps exactly 1 frame visible
+     at any div size: 100% × 21.125 = 2113% */
+  background-size: 2113% auto;
+
+  /* ── START POSITION ── */
+  left: 18%;     /* ← tweak horizontal start */
+  bottom: 32%;   /* ← tweak vertical start   */
+
+  animation: pokeballArc 2s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+}
+
+/* Arc from player (bottom-left) to enemy (top-right).
+   width/height grow alongside the translate so phase 2 inherits
+   the final size without needing scale() on the transform. */
+@keyframes pokeballArc {
+  0%   { transform: translate(0,     0);    width: 16px; height: 25px; }
+  45%  { transform: translate(22vw, -12vh); width: 22px; height: 34px; }
+  100% { transform: translate(51vw, -2vh);  width: 32px; height: 50px; } /* ← tweak final size */
+}
+
+/* ── Helper ── */
+.hidden { display: none !important; }

@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Larper or Lurker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ═══════════════════════════════════════════
+       TITLE SCREEN
+  ════════════════════════════════════════════ -->
+  <div id="screen-title" class="screen active">
+    <img class="title-bg" src="assets/wooper.gif" alt="" />
+    <div class="title-wrap">
+      <img class="main-title-img" src="assets/title.png" alt="Larper or Lurker" />
+      <p class="press-start">PRESS TO START</p>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       BATTLE SCREEN
+  ════════════════════════════════════════════ -->
+  <div id="screen-battle" class="screen">
+
+    <!-- Progress HUD (top bar) -->
+    <div class="battle-hud">
+      <span id="q-counter">1 / 9</span>
+      <span id="score-display">🎁 0</span>
+    </div>
+
+    <!-- ── Battle field (top ~55%) ── -->
+    <div class="battle-field">
+
+      <!-- Enemy info box — sprite based -->
+      <div class="enemy-info-sprite" id="enemy-info-sprite">
+        <img id="enemy-hp-img" src="assets/enemy-hp.png" alt="" />
+        <span class="enemy-overlay-name" id="enemy-name"></span>
+
+        <!-- hidden elements kept for JS compatibility -->
+        <div id="enemy-hp-fill" style="display:none"></div>
+        <span class="enemy-overlay-level" id="enemy-level"></span>
+      </div>
+
+      <!-- Enemy sprite (top-right area) -->
+      <div class="sprite-wrap" id="enemy-wrap">
+        <img id="enemy-sprite" class="sprite" alt="" />
+      </div>
+
+      <!-- Player sprite (bottom-left area) -->
+      <div class="sprite-wrap" id="player-wrap">
+        <img id="player-sprite" class="sprite" alt="" />
+      </div>
+
+      <!-- Player info box (bottom-right) — sprite based -->
+      <div class="player-info-sprite">
+        <img id="player-hp-img" src="assets/our-hp.png" alt="" />
+        <span class="player-overlay-name"  id="player-name">WOOPER</span>
+        <span class="player-overlay-level" id="player-level">5</span>
+        <span class="player-overlay-hp-cur" id="hp-current">9</span>
+        <span class="player-overlay-hp-max" id="hp-max">9</span>
+        <!-- hidden elements kept for JS compatibility -->
+        <div id="player-hp-fill" style="display:none"></div>
+        <div id="hp-numbers"     style="display:none"></div>
+      </div>
+
+    </div>
+
+    <!-- ── Battle UI (bottom ~45%) ── -->
+    <div class="battle-ui">
+
+      <!-- Text box (top of lower half, full width) -->
+      <div class="battle-textbox">
+        <img class="ui-bg" src="assets/text-box.png" alt="" />
+        <p id="battle-text"></p>
+        <span class="text-cursor" id="text-cursor">▼</span>
+      </div>
+
+      <!-- Bottom row: menu panels sit here -->
+      <div class="battle-bottom">
+
+        <!-- Main battle menu (fight / bag / run / pokemon) -->
+        <div class="battle-menu-start hidden" id="battle-menu-start">
+          <img class="ui-bg-menu" src="assets/battle-menu-start.jpg" alt="" />
+          <button class="bms-fight" id="btn-fight"></button>
+          <button class="bms-side bms-bag"     id="btn-bag"></button>
+          <button class="bms-side bms-run"     id="btn-run"></button>
+          <button class="bms-side bms-pokemon" id="btn-pokemon"></button>
+        </div>
+
+        <!-- Moves menu (shown after FIGHT) -->
+        <div class="battle-moves-ui hidden" id="battle-moves-ui">
+          <img class="ui-bg-menu" src="assets/battle-moves-ui.jpg" alt="" />
+          <button class="move-slot" id="move-0"></button>
+          <button class="move-slot" id="move-1"></button>
+          <button class="move-slot" id="move-2"></button>
+          <button class="move-slot" id="move-3"></button>
+          <button class="move-cancel" id="btn-cancel"></button>
+        </div>
+
+        <!-- Open answer (final question) -->
+        <div class="battle-menu hidden" id="battle-menu"></div>
+
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       RESULT SCREEN
+  ════════════════════════════════════════════ -->
+  <div id="screen-result" class="screen">
+    <div class="result-wrap">
+      <h2 id="result-title" class="result-title"></h2>
+      <p  id="result-score" class="result-score"></p>
+      <div id="gift-list" class="gift-list"></div>
+      <button id="btn-replay" class="btn-gold">↩ Play Again</button>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
