@@ -707,6 +707,15 @@ html, body {
   background: rgba(248,244,232,0.08);
   color: var(--dp-pale);
 }
+.pack-row {
+  font-size: clamp(0.42rem, 1.3vw, 0.56rem);
+  line-height: 1.8;
+  padding: 0.4rem 0.6rem;
+  border: 2px solid var(--dp-border);
+  border-radius: 6px;
+  background: rgba(248,244,232,0.08);
+  color: var(--dp-pale);
+}
 .gift-row.earned {
   border-color: #40d840;
   color: #80f880;

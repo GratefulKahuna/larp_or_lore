@@ -71,7 +71,7 @@ const QUESTIONS = [
   },
   {
     type: "multiple",
-    pokemon: { id: 133, name: "30TH CELEBRATIONS", sprite: "assets/30th.gif", level: 1405, nameColor: "#ffcf21ff", cryId: 25 },
+    pokemon: { id: 133, name: "Storm Esmeralda", sprite: "assets/storm.gif", level: 1405, nameColor: "#3CB371", cryId: 25 },
     text: "How many evolutions\ndoes Eevee have?",
     choices: ["5", "6", "7", "8"],
     correct: 3,
@@ -94,7 +94,7 @@ const QUESTIONS = [
   {
     type: "wordle",
     pokemon: { id: 25, name: "30TH CELEBRATIONS", sprite: "assets/30th.gif", level: 30, nameColor: "#ffcf21ff", cryId: 25 },
-    text: "Guess the 4-letter word!\n(numbers allowed)",
+    text: "Guess the 4-letter word!\n",
   },
   // ── Q11: Sudoku ── delete this entry (+ wordle.js if removing both) to remove
   {
@@ -738,6 +738,7 @@ async function applyHits(count, q, onSurvived) {
 }
 
 async function processAnswer(correct, q) {
+  if (!results.some(r => r.qIndex === currentQ)) results.push({ qIndex: currentQ, correct });
   const pokemonName = q.pokemon.name;
   const nc          = q.pokemon.nameColor;
   // Hide all menus
@@ -957,7 +958,32 @@ function showResult() {
   document.getElementById("result-score").textContent =
     `${score} / ${total} correct  •  ${pct}%`;
 
-  document.getElementById("gift-list").innerHTML = "";
+  // Pack breakdown
+  // Storm Esmeralda: Q1-Q4 (indices 0-3)
+  // 30th Celebrations: Q5-Q8 (indices 4-7, includes wordle & sudoku)
+  // Wooper Card: Q9 (index 8)
+  const packs = [
+    { label: "Storm Esmeralda",   indices: [0,1,2,3] },
+    { label: "30th Celebrations", indices: [4,5,6,7] },
+  ];
+
+  const wooперResult = results.find(r => r.qIndex === 8);
+
+  let html = "";
+  for (const pack of packs) {
+    const packResults = results.filter(r => pack.indices.includes(r.qIndex));
+    const packScore   = packResults.filter(r => r.correct).length;
+    const packTotal   = pack.indices.length;
+    const icon = packScore === packTotal ? "✅" : packScore === 0 ? "❌" : "🔶";
+    html += `<div class="pack-row">${icon} ${pack.label}: ${packScore} / ${packTotal}</div>`;
+  }
+
+  if (wooперResult !== undefined) {
+    const icon = wooперResult.correct ? "✅" : "❌";
+    html += `<div class="pack-row">${icon} Wooper Card: ${wooперResult.correct ? "Won" : "Lost"}</div>`;
+  }
+
+  document.getElementById("gift-list").innerHTML = html;
 }
 
 document.getElementById("btn-replay").addEventListener("click", () => {

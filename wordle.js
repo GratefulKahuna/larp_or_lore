@@ -19,12 +19,26 @@
 /* ── Wordle ── */
 #wordle-container {
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
+  flex-direction: row;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 10px;
   padding: 6px 4px 4px;
   width: 100%;
   box-sizing: border-box;
+}
+#wordle-left {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+#wordle-right {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  align-self: stretch;
 }
 #wordle-grid {
   display: flex;
@@ -167,6 +181,7 @@
     const battleMenu = document.getElementById('battle-menu');
     battleMenu.innerHTML = '';
     battleMenu.classList.remove('hidden');
+    battleMenu.style.display = 'block';
 
     const container = document.createElement('div');
     container.id = 'wordle-container';
@@ -197,23 +212,34 @@
       }
       grid.appendChild(row);
     }
-    container.appendChild(grid);
+    const left = document.createElement('div');
+    left.id = 'wordle-left';
+    left.appendChild(grid);
 
     const hint = document.createElement('div');
     hint.id = 'wordle-hint';
     hint.textContent = 'TAP A BOX TO TYPE';
-    container.appendChild(hint);
+    left.appendChild(hint);
+    container.appendChild(left);
 
+    const right = document.createElement('div');
+    right.id = 'wordle-right';
     const submitBtn = document.createElement('button');
     submitBtn.className = 'puzzle-submit-btn';
     submitBtn.textContent = 'SUBMIT';
     submitBtn.addEventListener('click', wSubmitGuess);
-    container.appendChild(submitBtn);
+    right.appendChild(submitBtn);
+    container.appendChild(right);
 
     battleMenu.appendChild(container);
 
     wHiddenInput.addEventListener('keydown', wOnKey);
-    wHiddenInput.addEventListener('input', () => { wHiddenInput.value = ''; });
+    wHiddenInput.addEventListener('input', (e) => {
+      if (e.inputType === 'deleteContentBackward') { wHiddenInput.value = ''; wHandleBackspace(); return; }
+      const ch = wHiddenInput.value.slice(-1).toLowerCase();
+      wHiddenInput.value = '';
+      if (/^[a-z0-9]$/.test(ch)) wTypeLetter(ch);
+    });
 
     wUpdateRowStates();
     wFocusTile(0);
@@ -392,6 +418,7 @@
     const battleMenu = document.getElementById('battle-menu');
     battleMenu.innerHTML = '';
     battleMenu.classList.remove('hidden');
+    battleMenu.style.display = 'block';
 
     const container = document.createElement('div');
     container.id = 'sudoku-container';
@@ -446,7 +473,12 @@
     battleMenu.appendChild(container);
 
     sHiddenInput.addEventListener('keydown', sOnKey);
-    sHiddenInput.addEventListener('input', () => { sHiddenInput.value = ''; });
+    sHiddenInput.addEventListener('input', (e) => {
+      if (e.inputType === 'deleteContentBackward') { sHiddenInput.value = ''; sClearCurrent(); return; }
+      const ch = sHiddenInput.value.slice(-1);
+      sHiddenInput.value = '';
+      if (/^[1-6]$/.test(ch)) sTypeDigit(ch);
+    });
   }
 
   function sFocusTile(r, c) {
