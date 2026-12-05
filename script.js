@@ -1,5 +1,6 @@
 // ── DEBUG ─────────────────────────────────────────────────────────
-const DEBUG_THROW = false;   // ← set false to restore normal quiz flow
+const DEBUG_THROW   = false;  // loop pokeball animation
+const DEBUG_START_Q = -1;     // jump to question index on click (-1 = disabled, 8 = final)
 // ─────────────────────────────────────────────────────────────────
 
 // ═══════════════════════════════════════════════════════════════════
@@ -46,71 +47,102 @@ const QUESTIONS = [
     text: "To which pokemon might one say,\nbless you?",
     choices: ["Hakunamatata", "Pikachu", "Alakazam", "Turtwig"],
     correct: 1,
-    gift: "🎁 Gift #1 — A surprise dinner at your favourite place",
   },
   {
     type: "multiple",
-    pokemon: { id: 6, name: "30th CELEBRATIONS", sprite: "assets/30th.gif", level: 42 },
-    text: "Q2 (placeholder): Which Pokémon is the 'Genetic Pokémon'?",
-    choices: ["Mew", "Mewtwo", "Deoxys", "Jirachi"],
-    correct: 1,
-    gift: "🎁 Gift #2 — Movie night, your pick",
-  },
-  {
-    type: "multiple",
-    pokemon: { id: 9, name: "Blastoise", level: 36 },
-    text: "Q3 (placeholder): How many Pokémon were in the Gen I Pokédex?",
-    choices: ["100", "151", "200", "251"],
-    correct: 1,
-    gift: "🎁 Gift #3 — A handmade playlist just for you",
-  },
-  {
-    type: "multiple",
-    pokemon: { id: 134, name: "Vaporeon", level: 28 },
-    text: "Q4 (placeholder): What item evolves Eevee into Vaporeon?",
-    choices: ["Fire Stone", "Thunder Stone", "Water Stone", "Moon Stone"],
+    pokemon: { id: 25, name: "Storm Esmeralda", sprite: "assets/storm.gif", level: 999, nameColor: "#3CB371" },
+    text: "How many Pikachu cards are\nin the Celebrations set?",
+    choices: ["20", "25", "30", "33"],
     correct: 2,
-    gift: "🎁 Gift #4 — Coffee & cake on me",
   },
   {
     type: "multiple",
-    pokemon: { id: 197, name: "Umbreon", level: 31 },
-    text: "Q5 (placeholder): Which game introduced Dark and Steel types?",
-    choices: ["Red/Blue", "Gold/Silver", "Ruby/Sapphire", "Diamond/Pearl"],
-    correct: 1,
-    gift: "🎁 Gift #5 — A day trip, wherever you choose",
+    pokemon: { id: 35, name: "Storm Esmeralda", sprite: "assets/storm.gif", level: 1708, nameColor: "#3CB371" },
+    text: "What type is super effective\nagainst Fairy?",
+    choices: ["Dark", "Dragon", "Ghost", "Poison"],
+    correct: 3,
   },
   {
     type: "multiple",
-    pokemon: { id: 25, name: "Pikachu", level: 19 },
-    text: "Q6 (placeholder): What is Pikachu's signature move?",
-    choices: ["Thunder", "Thunderbolt", "Volt Tackle", "Quick Attack"],
-    correct: 1,
-    gift: "🎁 Gift #6 — Your favourite dessert, homemade",
+    pokemon: { id: 130, name: "Storm Esmeralda", sprite: "assets/storm.gif", level: 1609, nameColor: "#3CB371" },
+    text: "What does SIR\nstand for?",
+    choices: ["Special Illustration Rare", "Super Image Rare", "Secret Incredible Rare", "Secret Illustration Rare"],
+    correct: 0,
+    choicesFontSize: ["0.8rem", "1rem", "0.9rem", "0.8rem"],
   },
   {
     type: "multiple",
-    pokemon: { id: 250, name: "Ho-Oh", level: 55 },
-    text: "Q7 (placeholder): Which legendary is on the cover of Pokémon Gold?",
-    choices: ["Lugia", "Ho-Oh", "Raikou", "Suicune"],
-    correct: 1,
-    gift: "🎁 Gift #7 — Game night, your game choice",
+    pokemon: { id: 133, name: "30TH CELEBRATIONS", sprite: "assets/30th.gif", level: 1405, nameColor: "#ffcf21ff" },
+    text: "How many evolutions\ndoes Eevee have?",
+    choices: ["5", "6", "7", "8"],
+    correct: 3,
   },
   {
     type: "multiple",
-    pokemon: { id: 149, name: "Dragonite", level: 48 },
-    text: "Q8 (placeholder): What type is super effective vs. Dragon?",
-    choices: ["Fire", "Ice", "Water", "Electric"],
+    pokemon: { id: 194, name: "30TH CELEBRATIONS", sprite: "assets/30th.gif", level: 3005, nameColor: "#ffcf21ff" },
+    text: "At what level does\nWooper evolve?",
+    choices: ["15", "20", "25", "30"],
     correct: 1,
-    gift: "🎁 Gift #8 — Matching friendship bracelets",
+  },
+  {
+    type: "multiple",
+    pokemon: { id: 952, name: "30TH CELEBRATIONS", sprite: "assets/30th.gif", level: 1908, nameColor: "#ffcf21ff" },
+    text: "What type is\nPaldean Wooper?",
+    choices: ["Water/Ground", "Ground/Rock", "Poison/Ground", "Poison/Water"],
+    correct: 2,
+  },
+  {
+    type: "multiple",
+    pokemon: { id: 6, name: "30TH CELEBRATIONS", sprite: "assets/30th.gif", level: 2909, nameColor: "#ffcf21ff" },
+    text: "What are the 3 original\nKanto starters?",
+    choices: ["Chikorita, Cyndaquil, Totodile", "Bulbasaur, Charmander, Squirtle", "Treecko, Torchic, Mudkip", "Turtwig, Chimchar, Piplup"],
+    correct: 1,
+    choicesFontSize: ["0.7rem", "0.6rem", "0.8rem", "0.8rem"],
   },
   {
     type: "open",
-    pokemon: { id: 493, name: "Arceus", level: 80 },
-    text: "FINAL: In your own words — why are you a Larper and not just a Lurker? Convince me.",
-    gift: "🏆 Grand Prize — Something very special (you'll see)",
+    pokemon: { id: 493, name: "WOOPER", sprite: "assets/WooperAQ117.jpg", level: 0403},
+    text: "Name 3 birthdays in\nDD-MM-NAME format.",
   },
 ];
+
+// ═══════════════════════════════════════════════════════════════════
+// BIRTHDAY VALIDATION
+// ═══════════════════════════════════════════════════════════════════
+const BIRTHDAYS = [
+  { date: "14-05", names: ["yi"] },
+  { date: "17-08", names: ["willem"] },
+  { date: "30-07", names: ["angi", "anqi"] },
+  { date: "06-02", names: ["annie"] },
+  { date: "16-09", names: ["dennis"] },
+  { date: "29-09", names: ["febi"] },
+  { date: "04-03", names: ["chongen", "chong", "jaccie", "jac"] },
+  { date: "29-04", names: ["jan"] },
+  { date: "30-05", names: ["jesse"] },
+  { date: "03-10", names: ["meizhai", "fangxin"] },
+  { date: "30-10", names: ["noach", "chris"] },
+  { date: "05-09", names: ["tian"] },
+  { date: "11-08", names: ["xiao"] },
+  { date: "19-08", names: ["rosa"] },
+];
+
+function validateBirthdays(input) {
+  const norm = input.toLowerCase().replace(/[\s,]+/g, "");
+  const matches = [...norm.matchAll(/(\d{2}-\d{2})-([a-z]+)/g)];
+  const usedDates = new Set();
+  let validCount = 0;
+  const wrongEntries = [];
+  for (const [full, date, name] of matches) {
+    const entry = BIRTHDAYS.find(b => b.date === date && b.names.includes(name));
+    if (entry && !usedDates.has(date)) {
+      usedDates.add(date);
+      validCount++;
+    } else {
+      wrongEntries.push(`${date}-${name}`);
+    }
+  }
+  return { validCount, wrongEntries };
+}
 
 // ═══════════════════════════════════════════════════════════════════
 // STATE
@@ -466,6 +498,7 @@ async function loadQuestion(index) {
   enemySprite.onerror = () => { enemySprite.src = staticFront(q.pokemon.id); };
   playerSprite.onerror = () => { playerSprite.src = staticBack(TRAINER.id); };
   enemySprite.src  = q.pokemon.sprite || frontSprite(q.pokemon.id);
+  enemySprite.style.cssText = q.pokemon.spriteStyle ?? "";
   playerSprite.src = backSprite(TRAINER.id);
 
   enemyName.textContent  = q.pokemon.name.toUpperCase();
@@ -513,6 +546,7 @@ async function loadQuestion(index) {
   if (q.type === "open") {
     battleMenuStart.classList.add("hidden");
     renderOpenInput();
+    setTimeout(() => { enemySprite.src = "assets/wooper-dance.gif"; }, 5000);
   } else {
     battleMenuStart.classList.remove("locked");
   }
@@ -528,6 +562,7 @@ function renderMovesMenu(q) {
     slot.textContent = q.choices[i] ?? "";
     slot.disabled    = false;
     slot.className   = "move-slot";
+    slot.style.fontSize = Array.isArray(q.choicesFontSize) ? (q.choicesFontSize[i] ?? "") : (q.choicesFontSize ?? "");
     slot.onclick     = () => handleChoice(i, q);
   });
   textCursor.classList.add("hidden");
@@ -551,8 +586,9 @@ function renderOpenInput() {
 
   btn.addEventListener("click", () => {
     if (!ta.value.trim()) return;
+    const result = validateBirthdays(ta.value);
     battleMenu.innerHTML = "";
-    handleOpenAnswer();
+    handleOpenAnswer(result);
   });
   ta.addEventListener("keydown", e => { if (e.key === "Enter" && e.ctrlKey) btn.click(); });
 
@@ -580,9 +616,41 @@ async function handleChoice(chosen, q) {
   await processAnswer(correct, q);
 }
 
-async function handleOpenAnswer() {
+async function handleOpenAnswer({ validCount = 0, wrongEntries = [] } = {}) {
   const q = QUESTIONS[currentQ];
-  await processAnswer(true, q);
+
+  // Animate one damage hit per wrong entry; explode immediately on the killing blow
+  for (const entry of wrongEntries) {
+    await typeText(`${entry} was Incorrect`);
+    await wait(400);
+
+    if (playerHP === 1) {
+      // Killing blow — use explosion instead of normal hit
+      playerHP = 0;
+      updateHUD();
+      await processAnswer(false, q);
+      return;
+    }
+
+    sfx("assets/dmg_hit.mpeg");
+    await Promise.all([
+      animOnce(playerWrap, "anim-shake"),
+      animOnce(playerSprite, "anim-flash"),
+    ]);
+    playerHP = Math.max(0, playerHP - 1);
+    updateHUD();
+    await wait(500);
+  }
+
+  if (validCount >= 3) {
+    // 3 correct in one submission → win
+    await processAnswer(true, q);
+  } else {
+    // Survived but not enough correct → try again
+    await typeText(`Try again! Name 3 correct\nbirthdays in DD-MM-NAME format.`);
+    await wait(800);
+    renderOpenInput();
+  }
 }
 
 async function processAnswer(correct, q) {
@@ -662,7 +730,11 @@ async function processAnswer(correct, q) {
     updateHUD();
     await wait(300);
 
-    await typeText(`Too bad! Wrong answer.`);
+    const correctChoice = q.choices?.[q.correct];
+    const wrongText = correctChoice
+      ? `Too bad! Wrong answer.\nThe correct answer was ${correctChoice}`
+      : `Too bad! Wrong answer.`;
+    await typeText(wrongText);
     await wait(2500);
 
     // Auto-advance to next question
@@ -739,7 +811,7 @@ screens.title.addEventListener("click", () => BGM.play("assets/title-background-
 
 screens.title.addEventListener("click", async () => {
   if (DEBUG_THROW) return;
-  currentQ = 0;
+  currentQ = DEBUG_START_Q >= 0 ? DEBUG_START_Q : 0;
   score    = 0;
   results  = [];
   playerHP = 9;
@@ -752,7 +824,7 @@ screens.title.addEventListener("click", async () => {
   BGM.play("assets/wild-fight-bg.mp3");
 
   showScreen("battle");
-  await loadQuestion(0);
+  await loadQuestion(currentQ);
 });
 
 // ── Debug: skip to battle screen and loop the throw animation ──

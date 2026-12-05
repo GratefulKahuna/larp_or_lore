@@ -325,6 +325,7 @@ html, body {
 /* ── Sprites ── */
 .sprite-wrap {
   position: absolute;
+  left: 45%;
   transition: transform 0.45s ease-out, opacity 0.35s;
   z-index: 4;
 }
@@ -332,7 +333,7 @@ html, body {
 #player-wrap { left: 2%;  bottom: -5%; }
 
 .sprite {
-  width: clamp(200px, 14vw, 500px);
+  width: clamp(229px, 14vw, 500px);
   height: auto;
   image-rendering: pixelated;
   display: block;
