@@ -259,7 +259,7 @@ html, body {
   pointer-events: none;
   line-height: 1;
   top:   23%;
-  right: 22%;
+  right: 17%;
   font-size: clamp(8px, 1.4vw, 9px);
   font-weight: bold;
 }

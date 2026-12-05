@@ -1,6 +1,12 @@
 // ── DEBUG ─────────────────────────────────────────────────────────
 const DEBUG_THROW   = false;  // loop pokeball animation
-const DEBUG_START_Q = -1;     // jump to question index on click (-1 = disabled, 8 = final)
+const DEBUG_START_Q = 8;     // jump to question index on click (-1 = disabled, 8 = final)
+// ─────────────────────────────────────────────────────────────────
+
+// ── Ditto transform timing ────────────────────────────────────────
+// How long (ms) to let ditto_transform_wooper.gif play before freezing
+// on its last frame. Adjust to match the actual gif duration.
+const DITTO_TRANSFORM_MS = 3900;
 // ─────────────────────────────────────────────────────────────────
 
 // ═══════════════════════════════════════════════════════════════════
@@ -43,28 +49,21 @@ const TRAINER = { id: 194, name: "Wooper" };
 const QUESTIONS = [
   {
     type: "multiple",
-    pokemon: { id: 6, name: "Storm Esmeralda", sprite: "assets/storm.gif", level: 67, nameColor: "#3CB371" },
+    pokemon: { id: 6, name: "Storm Esmeralda", sprite: "assets/storm.gif", level: 67, nameColor: "#3CB371", cryId: 384 },
     text: "To which pokemon might one say,\nbless you?",
     choices: ["Hakunamatata", "Pikachu", "Alakazam", "Turtwig"],
     correct: 1,
   },
   {
     type: "multiple",
-    pokemon: { id: 25, name: "Storm Esmeralda", sprite: "assets/storm.gif", level: 999, nameColor: "#3CB371" },
+    pokemon: { id: 25, name: "Storm Esmeralda", sprite: "assets/storm.gif", level: 999, nameColor: "#3CB371", cryId: 384 },
     text: "How many Pikachu cards are\nin the Celebrations set?",
     choices: ["20", "25", "30", "33"],
     correct: 2,
   },
   {
     type: "multiple",
-    pokemon: { id: 35, name: "Storm Esmeralda", sprite: "assets/storm.gif", level: 1708, nameColor: "#3CB371" },
-    text: "What type is super effective\nagainst Fairy?",
-    choices: ["Dark", "Dragon", "Ghost", "Poison"],
-    correct: 3,
-  },
-  {
-    type: "multiple",
-    pokemon: { id: 130, name: "Storm Esmeralda", sprite: "assets/storm.gif", level: 1609, nameColor: "#3CB371" },
+    pokemon: { id: 130, name: "Storm Esmeralda", sprite: "assets/storm.gif", level: 1609, nameColor: "#3CB371", cryId: 384 },
     text: "What does SIR\nstand for?",
     choices: ["Special Illustration Rare", "Super Image Rare", "Secret Incredible Rare", "Secret Illustration Rare"],
     correct: 0,
@@ -72,38 +71,60 @@ const QUESTIONS = [
   },
   {
     type: "multiple",
-    pokemon: { id: 133, name: "30TH CELEBRATIONS", sprite: "assets/30th.gif", level: 1405, nameColor: "#ffcf21ff" },
+    pokemon: { id: 133, name: "30TH CELEBRATIONS", sprite: "assets/30th.gif", level: 1405, nameColor: "#ffcf21ff", cryId: 25 },
     text: "How many evolutions\ndoes Eevee have?",
     choices: ["5", "6", "7", "8"],
     correct: 3,
   },
   {
     type: "multiple",
-    pokemon: { id: 194, name: "30TH CELEBRATIONS", sprite: "assets/30th.gif", level: 3005, nameColor: "#ffcf21ff" },
+    pokemon: { id: 194, name: "30TH CELEBRATIONS", sprite: "assets/30th.gif", level: 3005, nameColor: "#ffcf21ff", cryId: 25 },
     text: "At what level does\nWooper evolve?",
     choices: ["15", "20", "25", "30"],
     correct: 1,
   },
   {
     type: "multiple",
-    pokemon: { id: 952, name: "30TH CELEBRATIONS", sprite: "assets/30th.gif", level: 1908, nameColor: "#ffcf21ff" },
+    pokemon: { id: 952, name: "30TH CELEBRATIONS", sprite: "assets/30th.gif", level: 1908, nameColor: "#ffcf21ff", cryId: 25 },
     text: "What type is\nPaldean Wooper?",
     choices: ["Water/Ground", "Ground/Rock", "Poison/Ground", "Poison/Water"],
     correct: 2,
   },
+  // ── Q10: Wordle ── delete this entry + wordle.js + its <script> tag to remove
   {
-    type: "multiple",
-    pokemon: { id: 6, name: "30TH CELEBRATIONS", sprite: "assets/30th.gif", level: 2909, nameColor: "#ffcf21ff" },
-    text: "What are the 3 original\nKanto starters?",
-    choices: ["Chikorita, Cyndaquil, Totodile", "Bulbasaur, Charmander, Squirtle", "Treecko, Torchic, Mudkip", "Turtwig, Chimchar, Piplup"],
-    correct: 1,
-    choicesFontSize: ["0.7rem", "0.6rem", "0.8rem", "0.8rem"],
+    type: "wordle",
+    pokemon: { id: 25, name: "30TH CELEBRATIONS", sprite: "assets/30th.gif", level: 30, nameColor: "#ffcf21ff", cryId: 25 },
+    text: "Guess the 4-letter word!\n(numbers allowed)",
+  },
+  // ── Q11: Sudoku ── delete this entry (+ wordle.js if removing both) to remove
+  {
+    type: "sudoku",
+    pokemon: { id: 25, name: "30TH CELEBRATIONS", sprite: "assets/30th.gif", level: 30, nameColor: "#ffcf21ff", cryId: 25 },
+    text: "Solve the 6x6 sudoku!\n(use numbers 1-6)",
+    puzzle: [
+      [1, 0, 0, 0, 5, 6],
+      [0, 5, 0, 1, 0, 3],
+      [0, 3, 4, 0, 6, 0],
+      [5, 0, 1, 2, 0, 0],
+      [0, 4, 0, 0, 1, 2],
+      [6, 0, 2, 3, 0, 0],
+    ],
+    solution: [
+      [1, 2, 3, 4, 5, 6],
+      [4, 5, 6, 1, 2, 3],
+      [2, 3, 4, 5, 6, 1],
+      [5, 6, 1, 2, 3, 4],
+      [3, 4, 5, 6, 1, 2],
+      [6, 1, 2, 3, 4, 5],
+    ],
   },
   {
     type: "open",
-    pokemon: { id: 493, name: "WOOPER", sprite: "assets/WooperAQ117.jpg", level: 0403},
-    text: "Name 3 birthdays in\nDD-MM-NAME format.",
+    pokemon: { id: 493, name: "DITTO", sprite: "assets/ditto_transform_wooper.gif", level: "0403",
+               spriteStyle: "width: 160px; image-rendering: pixelated;" },
+    text: "Name 3 birthdays from anyone in our group\nDD-MM-NAME format.\n(Je mag erom smeken van de anderen lmao).",
   },
+  
 ];
 
 // ═══════════════════════════════════════════════════════════════════
@@ -138,7 +159,8 @@ function validateBirthdays(input) {
       usedDates.add(date);
       validCount++;
     } else {
-      wrongEntries.push(`${date}-${name}`);
+      const reused = !!entry && usedDates.has(date);
+      wrongEntries.push({ label: `${date}-${name}`, reused });
     }
   }
   return { validCount, wrongEntries };
@@ -225,7 +247,7 @@ function playCry(id) {
 // Parse "{#color}text{/}" markers into segments
 function parseSegments(raw) {
   const segs = [];
-  const re   = /\{(#[\da-fA-F]{3,6}|[a-z]+)\}([\s\S]*?)\{\/\}/g;
+  const re   = /\{(#[\da-fA-F]{3,8}|[a-z]+)\}([\s\S]*?)\{\/\}/g;
   let last = 0, m;
   while ((m = re.exec(raw)) !== null) {
     if (m.index > last) segs.push({ text: raw.slice(last, m.index), color: null });
@@ -297,6 +319,30 @@ function animOnce(el, cls) {
       el.classList.remove(cls);
       resolve();
     }, { once: true });
+  });
+}
+
+// Draw the current displayed frame of an img element to a canvas dataURL
+function freezeImgFrame(img) {
+  try {
+    const w = img.naturalWidth  || img.offsetWidth  || 96;
+    const h = img.naturalHeight || img.offsetHeight || 96;
+    const c = document.createElement('canvas');
+    c.width = w; c.height = h;
+    c.getContext('2d').drawImage(img, 0, 0, w, h);
+    return c.toDataURL();
+  } catch (e) {
+    return img.src; // fallback if canvas tainted (e.g. file://)
+  }
+}
+
+// Load a fresh copy of a gif and return a frozen first-frame dataURL
+function captureGifFirstFrame(src) {
+  return new Promise(resolve => {
+    const tmp = new Image();
+    tmp.onload = () => { resolve(freezeImgFrame(tmp)); };
+    tmp.onerror = () => { resolve(src); }; // fallback
+    tmp.src = src + (src.includes('?') ? '&' : '?') + 'frame0=1&t=' + Date.now();
   });
 }
 
@@ -494,10 +540,15 @@ async function loadQuestion(index) {
   setEnemyHp(1.0);
   updateHUD();
 
+  // For the open (final) question: capture first frame of ditto gif before slide-in
+  const dittoFirstFrame = q.type === "open"
+    ? await captureGifFirstFrame('assets/ditto_transform_wooper.gif')
+    : null;
+
   // Load sprites (custom sprite overrides PokeAPI; fallback to static on error)
   enemySprite.onerror = () => { enemySprite.src = staticFront(q.pokemon.id); };
   playerSprite.onerror = () => { playerSprite.src = staticBack(TRAINER.id); };
-  enemySprite.src  = q.pokemon.sprite || frontSprite(q.pokemon.id);
+  enemySprite.src  = dittoFirstFrame ?? (q.pokemon.sprite || frontSprite(q.pokemon.id));
   enemySprite.style.cssText = q.pokemon.spriteStyle ?? "";
   playerSprite.src = backSprite(TRAINER.id);
 
@@ -524,7 +575,7 @@ async function loadQuestion(index) {
   await wait(500);
 
   // Cry
-  playCry(q.pokemon.id);
+  playCry(q.pokemon.cryId ?? q.pokemon.id);
   await wait(300);
 
   // Show battle menu locked during intro
@@ -536,6 +587,16 @@ async function loadQuestion(index) {
   const introRaw = nc
     ? `A wild {${nc}}${q.pokemon.name}{/} appeared!`
     : `A wild ${q.pokemon.name.toUpperCase()} appeared!`;
+  // For the open (final) question: start the ditto gif and its timer NOW,
+  // in parallel with the intro text, so the transform finishes independently.
+  if (q.type === "open") {
+    enemySprite.src = 'assets/ditto_transform_wooper.gif?t=' + Date.now();
+    setTimeout(() => {
+      enemySprite.src = 'assets/WooperAQ117.jpg';
+      setTimeout(() => { enemySprite.src = 'assets/wooper-dance.gif'; }, 5000);
+    }, DITTO_TRANSFORM_MS);
+  }
+
   await typeText(introRaw);
   await wait(600);
 
@@ -546,7 +607,12 @@ async function loadQuestion(index) {
   if (q.type === "open") {
     battleMenuStart.classList.add("hidden");
     renderOpenInput();
-    setTimeout(() => { enemySprite.src = "assets/wooper-dance.gif"; }, 5000);
+  } else if (q.type === "wordle") {
+    battleMenuStart.classList.add("hidden");
+    renderWordleInput(q);
+  } else if (q.type === "sudoku") {
+    battleMenuStart.classList.add("hidden");
+    renderSudokuInput(q);
   } else {
     battleMenuStart.classList.remove("locked");
   }
@@ -587,7 +653,8 @@ function renderOpenInput() {
   btn.addEventListener("click", () => {
     if (!ta.value.trim()) return;
     const result = validateBirthdays(ta.value);
-    battleMenu.innerHTML = "";
+    btn.disabled = true;
+    ta.disabled  = true;
     handleOpenAnswer(result);
   });
   ta.addEventListener("keydown", e => { if (e.key === "Enter" && e.ctrlKey) btn.click(); });
@@ -621,7 +688,7 @@ async function handleOpenAnswer({ validCount = 0, wrongEntries = [] } = {}) {
 
   // Animate one damage hit per wrong entry; explode immediately on the killing blow
   for (const entry of wrongEntries) {
-    await typeText(`${entry} was Incorrect`);
+    await typeText(`${entry.label} was ${entry.reused ? "Reused" : "Incorrect"}`);
     await wait(400);
 
     if (playerHP === 1) {
@@ -651,6 +718,23 @@ async function handleOpenAnswer({ validCount = 0, wrongEntries = [] } = {}) {
     await wait(800);
     renderOpenInput();
   }
+}
+
+// Called by Sudoku: apply N damage hits; on kill → processAnswer(false,q); on survive → onSurvived()
+async function applyHits(count, q, onSurvived) {
+  for (let i = 0; i < count; i++) {
+    if (playerHP <= 1) {
+      playerHP = 0; updateHUD();
+      await processAnswer(false, q);
+      return;
+    }
+    playerHP = Math.max(0, playerHP - 1);
+    sfx("assets/dmg_hit.mpeg");
+    await Promise.all([animOnce(playerWrap, "anim-shake"), animOnce(playerSprite, "anim-flash")]);
+    updateHUD();
+    await wait(350);
+  }
+  if (onSurvived) onSurvived();
 }
 
 async function processAnswer(correct, q) {
@@ -791,7 +875,7 @@ document.getElementById("btn-bag").addEventListener("click", () => {
   showBattleMenuMsg("You brokie got no possessions");
 });
 document.getElementById("btn-run").addEventListener("click", () => {
-  showBattleMenuMsg("Pussy, answer the question");
+  showBattleMenuMsg("MIJN MOEITE BRO, SPEELLLL");
 });
 document.getElementById("btn-pokemon").addEventListener("click", () => {
   showBattleMenuMsg("Nobody loves you");
@@ -805,6 +889,9 @@ document.getElementById("btn-cancel").addEventListener("click", () => {
 // ═══════════════════════════════════════════════════════════════════
 // TITLE → START
 // ═══════════════════════════════════════════════════════════════════
+
+// Global A-button sound on every click
+document.addEventListener("click", () => sfx("assets/pokemon-a-button.mp3"), true);
 
 // Title BGM starts on first user interaction (browsers block autoplay before that)
 screens.title.addEventListener("click", () => BGM.play("assets/title-background-music.mp3"), { once: true });
@@ -821,7 +908,7 @@ screens.title.addEventListener("click", async () => {
   await playFlash("full");
 
   // Cut to battle BGM as the transition plays
-  BGM.play("assets/wild-fight-bg.mp3");
+  BGM.play("assets/wild-fight-bg.mp3", { volume: 0.5 });
 
   showScreen("battle");
   await loadQuestion(currentQ);
@@ -861,10 +948,10 @@ function showResult() {
   const pct   = Math.round((score / total) * 100);
 
   let title;
-  if      (pct === 100) title = "🏆 TRUE LARPER";
-  else if (pct >= 70)   title = "⚔️  Seasoned Larper";
-  else if (pct >= 40)   title = "🔎 Dedicated Lurker";
-  else                  title = "👀 Full Lurker";
+  if      (pct === 100) title = "🤓☝\nLORE CONNOISSEUR\n... Possible cheat";
+  else if (pct >= 70)   title = "LORE ENJOYER👏👏";
+  else if (pct >= 40)   title = "BRUH BE LARPING🤢";
+  else                  title = "🚨LARPING FRAUD🚨";
 
   document.getElementById("result-title").textContent = title;
   document.getElementById("result-score").textContent =
