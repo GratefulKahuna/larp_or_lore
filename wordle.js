@@ -52,13 +52,13 @@
   justify-content: center;
 }
 .wordle-tile {
-  width: 48px;
-  height: 48px;
+  width: 36px;
+  height: 36px;
   border: 3px solid #888;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 1.2rem;
+  font-size: 0.9rem;
   font-family: 'Press Start 2P', monospace;
   text-transform: uppercase;
   color: #fff;

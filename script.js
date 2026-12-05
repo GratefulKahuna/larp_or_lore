@@ -1,6 +1,6 @@
 // ── DEBUG ─────────────────────────────────────────────────────────
 const DEBUG_THROW   = false;  // loop pokeball animation
-const DEBUG_START_Q = -1;     // jump to question index on click (-1 = disabled, 8 = final)
+const DEBUG_START_Q = 6;     // jump to question index on click (-1 = disabled, 8 = final)
 // ─────────────────────────────────────────────────────────────────
 
 // ── Ditto transform timing ────────────────────────────────────────
@@ -57,7 +57,7 @@ const QUESTIONS = [
   {
     type: "multiple",
     pokemon: { id: 25, name: "Storm Esmeralda", sprite: "assets/storm.gif", level: 999, nameColor: "#3CB371", cryId: 384 },
-    text: "How many Pikachu cards are\nin the Celebrations set?",
+    text: "How many special Pikachu cards are\nin the Celebrations set?",
     choices: ["20", "25", "30", "33"],
     correct: 2,
   },
@@ -90,13 +90,13 @@ const QUESTIONS = [
     choices: ["Water/Ground", "Ground/Rock", "Poison/Ground", "Poison/Water"],
     correct: 2,
   },
-  // ── Q10: Wordle ── delete this entry + wordle.js + its <script> tag to remove
+  // ── Q8: Wordle ── delete this entry + wordle.js + its <script> tag to remove
   {
     type: "wordle",
     pokemon: { id: 25, name: "30TH CELEBRATIONS", sprite: "assets/30th.gif", level: 30, nameColor: "#ffcf21ff", cryId: 25 },
-    text: "Guess the 4-letter word!\n",
+    text: "Guess the 4-characters!\n",
   },
-  // ── Q11: Sudoku ── delete this entry (+ wordle.js if removing both) to remove
+  // ── Q9: Sudoku ── delete this entry (+ wordle.js if removing both) to remove
   {
     type: "sudoku",
     pokemon: { id: 25, name: "30TH CELEBRATIONS", sprite: "assets/30th.gif", level: 30, nameColor: "#ffcf21ff", cryId: 25 },
