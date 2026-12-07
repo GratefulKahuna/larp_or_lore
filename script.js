@@ -95,7 +95,7 @@ const QUESTIONS = [
   // ── Q8: Wordle ── delete this entry + wordle.js + its <script> tag to remove
   {
     type: "wordle",
-    pokemon: { id: 25, name: "30TH CELEBRATIONS", sprite: "assets/30th.gif", level: 30, nameColor: "#ffcf21ff", cryId: 25 },
+    pokemon: { id: 25, name: "30TH CELEBRATIONS", sprite: "assets/30th.gif", level: "30th", nameColor: "#ffcf21ff", cryId: 25 },
     text: "Guess the 4-characters!\n",
   },
   // ── Q9: Sudoku ── delete this entry (+ wordle.js if removing both) to remove
