@@ -1,6 +1,6 @@
 // ── DEBUG ─────────────────────────────────────────────────────────
 const DEBUG_THROW   = false;  // loop pokeball animation
-const DEBUG_START_Q = 3;     // jump to question index on click (-1 = disabled, 8 = final)
+const DEBUG_START_Q = -1;     // jump to question index on click (-1 = disabled, 8 = final)
 // ─────────────────────────────────────────────────────────────────
 
 // ── Ditto transform timing ────────────────────────────────────────
