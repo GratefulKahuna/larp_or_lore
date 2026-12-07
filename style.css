@@ -188,7 +188,7 @@ html, body {
   transform: scale(1.8);
   transform-origin: bottom right;
 }
-.player-info-sprite img {
+.player-info-sprite img:not(.player-status-icon) {
   width: 90%;
   height: auto;
   display: block;
@@ -250,6 +250,15 @@ html, body {
   left: 2%;
   font-size: clamp(8px, 1.4vw, 9px);
   font-weight: bold;
+}
+/* Status condition icon (e.g. PSN) in the player info bar */
+.player-status-icon {
+  position: absolute;
+  bottom: 31%;
+  left: 16%;
+  width: 17%;
+  height: auto;
+  image-rendering: pixelated;
 }
 /* Level sits in the top-right */
 .enemy-overlay-level {

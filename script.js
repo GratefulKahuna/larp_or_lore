@@ -1,6 +1,6 @@
 // ── DEBUG ─────────────────────────────────────────────────────────
 const DEBUG_THROW   = false;  // loop pokeball animation
-const DEBUG_START_Q = -1;     // jump to question index on click (-1 = disabled, 8 = final)
+const DEBUG_START_Q = 3;     // jump to question index on click (-1 = disabled, 8 = final)
 // ─────────────────────────────────────────────────────────────────
 
 // ── Ditto transform timing ────────────────────────────────────────
@@ -57,21 +57,22 @@ const QUESTIONS = [
   {
     type: "multiple",
     pokemon: { id: 25, name: "Storm Esmeralda", sprite: "assets/storm.gif", level: 999, nameColor: "#3CB371", cryId: 384 },
-    text: "How many special Pikachu cards are\nin the Celebrations set?",
-    choices: ["20", "25", "30", "33"],
+    text: "At what level does\nWooper evolve?",
+    choices: ["15", "20", "25", "30"],
+    correct: 1,
+  },
+  {
+    type: "multiple",
+    pokemon: { id: 10253, name: "Paldean Wooper", sprite: "assets/wooper-paldean-wooper.gif", catchName: "Storm Esmeralda", level: 1609, nameColor: "#3CB371", cryId: 10253, statusIcon: "assets/psn.jpg" },
+    text: "What type is\nPaldean Wooper?",
+    choices: ["Water/Ground", "Ground/Rock", "Poison/Ground", "Poison/Water"],
     correct: 2,
   },
   {
     type: "multiple",
-    pokemon: { id: 130, name: "Storm Esmeralda", sprite: "assets/storm.gif", level: 1609, nameColor: "#3CB371", cryId: 384 },
-    text: "What does SIR\nstand for?",
-    choices: ["Special Illustration Rare", "Super Image Rare", "Secret Incredible Rare", "Secret Illustration Rare"],
-    correct: 0,
-    choicesFontSize: ["0.8rem", "1rem", "0.9rem", "0.8rem"],
-  },
-  {
-    type: "multiple",
-    pokemon: { id: 133, name: "Storm Esmeralda", sprite: "assets/storm.gif", level: 1405, nameColor: "#3CB371", cryId: 25 },
+    pokemon: { id: 133, name: "Eevee", catchName: "Storm Esmeralda", level: 1405, nameColor: "#3CB371", cryId: 133,
+               spriteStyle: "width: 118px; image-rendering: pixelated;",
+               wrapStyle: "left: 61%; top: 38%;" },
     text: "How many evolutions\ndoes Eevee have?",
     choices: ["5", "6", "7", "8"],
     correct: 3,
@@ -79,16 +80,17 @@ const QUESTIONS = [
   {
     type: "multiple",
     pokemon: { id: 194, name: "30TH CELEBRATIONS", sprite: "assets/30th.gif", level: 3005, nameColor: "#ffcf21ff", cryId: 25 },
-    text: "At what level does\nWooper evolve?",
-    choices: ["15", "20", "25", "30"],
-    correct: 1,
+    text: "How many special Pikachu cards are\nin the Celebrations set?",
+    choices: ["20", "25", "30", "33"],
+    correct: 2,
   },
   {
     type: "multiple",
     pokemon: { id: 952, name: "30TH CELEBRATIONS", sprite: "assets/30th.gif", level: 1908, nameColor: "#ffcf21ff", cryId: 25 },
-    text: "What type is\nPaldean Wooper?",
-    choices: ["Water/Ground", "Ground/Rock", "Poison/Ground", "Poison/Water"],
-    correct: 2,
+    text: "What does SIR\nstand for?",
+    choices: ["Special Illustration Rare", "Super Image Rare", "Secret Incredible Rare", "Secret Illustration Rare"],
+    correct: 0,
+    choicesFontSize: ["0.8rem", "1rem", "0.9rem", "0.8rem"],
   },
   // ── Q8: Wordle ── delete this entry + wordle.js + its <script> tag to remove
   {
@@ -187,8 +189,9 @@ const screens      = {
   result: document.getElementById("screen-result"),
 };
 
-const enemyName    = document.getElementById("enemy-name");
-const enemyLevel   = document.getElementById("enemy-level");
+const enemyName       = document.getElementById("enemy-name");
+const enemyLevel      = document.getElementById("enemy-level");
+const playerStatusIcon = document.getElementById("player-status-icon");
 const enemyWrap    = document.getElementById("enemy-wrap");
 const enemySprite  = document.getElementById("enemy-sprite");
 const enemyHpFill  = document.getElementById("enemy-hp-fill");
@@ -549,11 +552,16 @@ async function loadQuestion(index) {
   enemySprite.onerror = () => { enemySprite.src = staticFront(q.pokemon.id); };
   playerSprite.onerror = () => { playerSprite.src = staticBack(TRAINER.id); };
   enemySprite.src  = dittoFirstFrame ?? (q.pokemon.sprite || frontSprite(q.pokemon.id));
-  enemySprite.style.cssText = q.pokemon.spriteStyle ?? "";
   playerSprite.src = backSprite(TRAINER.id);
 
   enemyName.textContent  = q.pokemon.name.toUpperCase();
   enemyLevel.textContent = `${q.pokemon.level ?? "??"}`;
+  if (q.pokemon.statusIcon) {
+    playerStatusIcon.src = q.pokemon.statusIcon;
+    playerStatusIcon.classList.remove("hidden");
+  } else {
+    playerStatusIcon.classList.add("hidden");
+  }
 
   // Reset faint / opacity / capture from previous round
   enemyWrap.classList.remove("anim-faint", "anim-shake", "anim-flash", "anim-captured");
@@ -562,6 +570,8 @@ async function loadQuestion(index) {
   enemySprite.style.cssText = ""; // clear any lingering filter/transform from capture
   playerWrap.classList.remove("anim-shake", "anim-flash");
   playerWrap.style.cssText  = "";
+  // Apply per-question sprite/wrap overrides after the reset
+  if (q.pokemon.spriteStyle) enemySprite.style.cssText = q.pokemon.spriteStyle;
 
   // Park both sprites off-screen so they're invisible during the fade
   setSpriteInstant(enemyWrap,  "translateX( 220%)");
@@ -573,6 +583,22 @@ async function loadQuestion(index) {
   await wait(180);
   slideSpriteIn(playerWrap, "translateX(-220%)", 450);
   await wait(500);
+
+  // Apply wrap position override after slide so the final resting spot is correct
+  if (q.pokemon.wrapStyle) {
+    const props = Object.fromEntries(
+      q.pokemon.wrapStyle.split(';').filter(s => s.trim()).map(s => {
+        const [k, v] = s.split(':');
+        return [k.trim().replace(/-([a-z])/g, (_, c) => c.toUpperCase()), v.trim()];
+      })
+    );
+    // Clear conflicting axis so only one side drives each dimension
+    if ('right'  in props) props.left   = '';
+    if ('left'   in props) props.right  = '';
+    if ('bottom' in props) props.top    = '';
+    if ('top'    in props) props.bottom = '';
+    Object.assign(enemyWrap.style, props);
+  }
 
   // Cry
   playCry(q.pokemon.cryId ?? q.pokemon.id);
@@ -739,8 +765,9 @@ async function applyHits(count, q, onSurvived) {
 
 async function processAnswer(correct, q) {
   if (!results.some(r => r.qIndex === currentQ)) results.push({ qIndex: currentQ, correct });
-  const pokemonName = q.pokemon.name;
-  const nc          = q.pokemon.nameColor;
+  const pokemonName  = q.pokemon.name;
+  const catchName    = q.pokemon.catchName ?? q.pokemon.name;
+  const nc           = q.pokemon.nameColor;
   // Hide all menus
   battleMenuStart.classList.add("hidden");
   battleMovesUi.classList.add("hidden");
@@ -768,8 +795,8 @@ async function processAnswer(correct, q) {
     await wait(600);
 
     const caughtRaw = nc
-      ? `You caught a {${nc}}${pokemonName}{/}!`
-      : `You caught a ${pokemonName.toUpperCase()}!`;
+      ? `You caught a {${nc}}${catchName}{/}!`
+      : `You caught a ${catchName.toUpperCase()}!`;
     await typeText(caughtRaw);
 
     textCursor.classList.remove("hidden");
@@ -794,6 +821,7 @@ async function processAnswer(correct, q) {
 
     // Enemy takes damage then faints
     sfx("assets/dmg_hit.mpeg");
+    enemyHpImg.src = "assets/enemy-hp-0.png";
     await Promise.all([
       animOnce(enemyWrap, "anim-shake"),
       animOnce(enemySprite, "anim-flash"),
