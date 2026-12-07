@@ -122,9 +122,8 @@ const QUESTIONS = [
   },
   {
     type: "open",
-    pokemon: { id: 493, name: "DITTO", sprite: "assets/ditto_transform_wooper.gif", level: "0403",
-               spriteStyle: "width: 160px; image-rendering: pixelated;" },
-    text: "Name 3 birthdays from anyone in our group\nDD-MM-NAME format.\n(Je mag erom smeken van de anderen lmao).",
+    pokemon: { id: 493, name: "DITTO", sprite: "assets/ditto_transform_wooper.gif", level: "0403" },
+    text: "Name 3 birthdays from anyone in our group\nDD-MM-NAME format. Excluding your own.\n(Je mag erom smeken van de anderen lmao).",
   },
   
 ];
